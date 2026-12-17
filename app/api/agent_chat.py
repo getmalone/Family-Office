@@ -45,6 +45,7 @@ async def invoke_agent(
 ):
     """Send a message to the supervisor agent and get a response."""
     from app.agents.supervisor import build_supervisor
+    from app.agents.thinking import message_text
 
     factory = get_factory()
     supervisor = build_supervisor(factory)
@@ -54,14 +55,18 @@ async def invoke_agent(
             {"messages": [{"role": "user", "content": message}]}
         )
 
-        # Extract the last assistant message
+        # Extract the last assistant message. With thinking on, its content is a
+        # list of blocks (thinking, text), so take the text rather than the raw list.
         messages = result.get("messages", [])
         response_text = "No response from agent."
         for msg in reversed(messages):
-            content = getattr(msg, "content", None) or msg.get("content", "")
-            role = getattr(msg, "type", None) or msg.get("role", "")
-            if role in ("ai", "assistant") and content:
-                response_text = content
+            if isinstance(msg, dict):
+                content, role = msg.get("content", ""), msg.get("role", "")
+            else:
+                content, role = getattr(msg, "content", ""), getattr(msg, "type", "")
+            text = message_text(content)
+            if role in ("ai", "assistant") and text:
+                response_text = text
                 break
 
         return JSONResponse({"response": response_text})
@@ -124,14 +129,17 @@ async def portfolio_advice(
         if context.strip():
             system += f"\n\n--- LIVE PORTFOLIO SNAPSHOT ---\n{context.strip()}\n--- END SNAPSHOT ---"
 
+        from app.agents.thinking import LLM_MAX_TOKENS, message_text
+
         response = client.messages.create(
             model=settings.llm_model,
-            max_tokens=1024,
+            max_tokens=LLM_MAX_TOKENS,   # thinking counts toward this
             system=system,
             messages=[{"role": "user", "content": message}],
         )
 
-        reply = response.content[0].text if response.content else "No response."
+        # The first block is a thinking block on models that think by default.
+        reply = message_text(response.content) or "No response."
         return JSONResponse({"response": reply})
 
     except Exception as e:

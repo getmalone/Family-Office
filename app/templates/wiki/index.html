@@ -285,7 +285,7 @@
   <p class="tagline">Private wealth management platform — multi-agent AI, double-entry accounting, tax optimization, and estate planning in one local-first application.</p>
   <div class="badge-row">
     <span class="badge badge-blue">FastAPI 0.115</span>
-    <span class="badge badge-violet">Claude claude-sonnet-4-5</span>
+    <span class="badge badge-violet">Claude claude-sonnet-5-5</span>
     <span class="badge badge-green">LangGraph 0.3</span>
     <span class="badge badge-gold">SQLite WAL</span>
     <span class="badge badge-slate">Python 3.12+</span>
@@ -356,7 +356,7 @@
         <tr><td><strong>Validation</strong></td><td class="mono">Pydantic v2</td><td>&ge;2.10</td><td>Request/response schemas; settings</td></tr>
         <tr><td><strong>Agent graph</strong></td><td class="mono">LangGraph</td><td>&ge;0.3</td><td>Multi-agent state machine with message accumulation</td></tr>
         <tr><td><strong>Agent supervisor</strong></td><td class="mono">langgraph-supervisor</td><td>&ge;0.0.7</td><td>Supervisor-worker pattern; routing logic</td></tr>
-        <tr><td><strong>LLM (primary)</strong></td><td class="mono">langchain-anthropic</td><td>&ge;0.3</td><td>Claude claude-sonnet-4-5 via Anthropic API</td></tr>
+        <tr><td><strong>LLM (primary)</strong></td><td class="mono">langchain-anthropic</td><td>&ge;0.3</td><td>Claude claude-sonnet-5-5 via Anthropic API</td></tr>
         <tr><td><strong>LLM (fallback)</strong></td><td class="mono">langchain-openai</td><td>&ge;0.3</td><td>OpenAI fallback if Anthropic key absent</td></tr>
         <tr><td><strong>Market data</strong></td><td class="mono">yfinance</td><td>&ge;0.2</td><td>Daily price fetching; bulk download for risk metrics</td></tr>
         <tr><td><strong>Data analysis</strong></td><td class="mono">pandas / numpy</td><td>&ge;2.2 / &ge;2.0</td><td>Return series construction; Monte Carlo simulation</td></tr>
@@ -499,7 +499,7 @@ uvicorn app.main:app --host 127.0.0.1 --port 8001 --reload</code></pre>
         <tr><td class="mono">anthropic_api_key</td><td><code>KFO_ANTHROPIC_API_KEY</code></td><td><code>""</code></td><td>Required for AI features</td></tr>
         <tr><td class="mono">openai_api_key</td><td><code>KFO_OPENAI_API_KEY</code></td><td><code>""</code></td><td>Fallback LLM if Anthropic absent</td></tr>
         <tr><td class="mono">llm_provider</td><td><code>KFO_LLM_PROVIDER</code></td><td><code>anthropic</code></td><td></td></tr>
-        <tr><td class="mono">llm_model</td><td><code>KFO_LLM_MODEL</code></td><td><code>claude-sonnet-4-5</code></td><td>Override to any Anthropic model ID</td></tr>
+        <tr><td class="mono">llm_model</td><td><code>KFO_LLM_MODEL</code></td><td><code>claude-sonnet-5-5</code></td><td>Override to any Anthropic model ID</td></tr>
         <tr><td class="mono">market_data_cache_ttl_minutes</td><td><code>KFO_MARKET_DATA_CACHE_TTL_MINUTES</code></td><td><code>15</code></td><td>Price cache age before re-fetch</td></tr>
         <tr><td class="mono">trade_approval_threshold</td><td><code>KFO_TRADE_APPROVAL_THRESHOLD</code></td><td><code>50000</code></td><td>Dollar amount above which trades need approval</td></tr>
         <tr><td class="mono">gift_approval_threshold</td><td><code>KFO_GIFT_APPROVAL_THRESHOLD</code></td><td><code>19000</code></td><td>Annual exclusion trigger (2026 IRS limit)</td></tr>
@@ -515,7 +515,7 @@ uvicorn app.main:app --host 127.0.0.1 --port 8001 --reload</code></pre>
 
   <h3>Minimal .env</h3>
   <pre><code>KFO_ANTHROPIC_API_KEY=sk-ant-api03-...
-KFO_LLM_MODEL=claude-sonnet-4-5</code></pre>
+KFO_LLM_MODEL=claude-sonnet-5-5</code></pre>
 
   <div class="callout callout-warn">
     <span class="callout-icon">⚠️</span>
@@ -931,7 +931,7 @@ KFO_LLM_MODEL=claude-sonnet-4-5</code></pre>
 <span class="arrow">  ↓</span><br>
 <span class="node">build_supervisor()</span>  <span class="dim">→ compiled LangGraph with FamilyOfficeState</span><br>
 <span class="arrow">  ↓</span><br>
-<span class="label">Supervisor LLM</span>  <span class="dim">(Claude claude-sonnet-4-5 or OpenAI fallback)</span><br>
+<span class="label">Supervisor LLM</span>  <span class="dim">(Claude claude-sonnet-5-5 or OpenAI fallback)</span><br>
 <span class="cond">  ↙ routes to one of six specialist agents ↘</span><br><br>
 <span class="node">portfolio_agent</span>   <span class="node">tax_agent</span>   <span class="node">accounting_agent</span><br>
 <span class="node">reporting_agent</span>   <span class="node">estate_agent</span>   <span class="node">analysis_agent</span><br><br>
