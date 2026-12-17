@@ -47,6 +47,11 @@ Dev docs are in README.md; end-user docs are in USAGE.md and launchers/INSTALL.m
   defaults to US_EQUITY.
 - 401k CITs have no public ticker. Keep the CUSIP in `cusip`, set `is_publicly_traded=False`, enter a manual
   price, and optionally a `look_through_ticker` proxy.
+- **Agents share one message history but not a system prompt or tools.** Claude Sonnet 5.5+ thinks by
+  default and rejects a thinking block sent back behind a different prompt/tools (400 "bound to a
+  different conversation"). Give every agent `scoped_prompt(...)` from `app/agents/thinking.py`, build
+  the model with `chat_anthropic()`, and read replies with `message_text()` (content is a list of blocks).
+  `tests/test_agents/fake_anthropic.py` enforces the API's check offline.
 - Monte Carlo is **nominal** (no COLA/inflation). SSA, the income bridge and household SSA live in
   `app/services/analysis_service.py`.
 

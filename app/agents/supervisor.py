@@ -28,7 +28,10 @@ from app.agents.tools.reporting_tools import create_reporting_tools
 from app.agents.tools.estate_tools import create_estate_tools
 from app.agents.tools.approval_tools import create_approval_tools
 from app.agents.tools.analysis_tools import create_analysis_tools
+from app.agents.thinking import chat_anthropic, scoped_prompt
 
+
+SUPERVISOR_NAME = "supervisor"
 
 SUPERVISOR_PROMPT = """You are the Supervisor for the Family Office agentic AI system.
 
@@ -109,54 +112,57 @@ def build_supervisor(
     estate_tools = create_estate_tools(session_ctx) + approval_tools
     analysis_tools = create_analysis_tools(session_ctx)
 
-    # Create specialist agents
+    # Create specialist agents. Each one gets the shared message history, but
+    # its own system prompt and tools, so each scopes the thinking blocks it
+    # sends back (see app/agents/thinking.py).
     portfolio_agent = create_react_agent(
         model=llm,
         tools=portfolio_tools,
         name="portfolio_agent",
-        prompt=PORTFOLIO_AGENT_PROMPT,
+        prompt=scoped_prompt(PORTFOLIO_AGENT_PROMPT, "portfolio_agent"),
     )
 
     tax_agent = create_react_agent(
         model=llm,
         tools=tax_tools,
         name="tax_agent",
-        prompt=TAX_AGENT_PROMPT,
+        prompt=scoped_prompt(TAX_AGENT_PROMPT, "tax_agent"),
     )
 
     accounting_agent = create_react_agent(
         model=llm,
         tools=accounting_tools,
         name="accounting_agent",
-        prompt=ACCOUNTING_AGENT_PROMPT,
+        prompt=scoped_prompt(ACCOUNTING_AGENT_PROMPT, "accounting_agent"),
     )
 
     reporting_agent = create_react_agent(
         model=llm,
         tools=reporting_tools,
         name="reporting_agent",
-        prompt=REPORTING_AGENT_PROMPT,
+        prompt=scoped_prompt(REPORTING_AGENT_PROMPT, "reporting_agent"),
     )
 
     estate_agent = create_react_agent(
         model=llm,
         tools=estate_tools,
         name="estate_agent",
-        prompt=ESTATE_AGENT_PROMPT,
+        prompt=scoped_prompt(ESTATE_AGENT_PROMPT, "estate_agent"),
     )
 
     analysis_agent = create_react_agent(
         model=llm,
         tools=analysis_tools,
         name="analysis_agent",
-        prompt=ANALYSIS_AGENT_PROMPT,
+        prompt=scoped_prompt(ANALYSIS_AGENT_PROMPT, "analysis_agent"),
     )
 
     # Build supervisor graph
     workflow = create_supervisor(
         agents=[portfolio_agent, tax_agent, accounting_agent, reporting_agent, estate_agent, analysis_agent],
         model=llm,
-        prompt=SUPERVISOR_PROMPT,
+        prompt=scoped_prompt(SUPERVISOR_PROMPT, SUPERVISOR_NAME),
+        supervisor_name=SUPERVISOR_NAME,
     )
 
     return workflow.compile()
@@ -168,11 +174,9 @@ def _get_default_llm():
 
     if settings.llm_provider == "anthropic" and settings.anthropic_api_key:
         try:
-            from langchain_anthropic import ChatAnthropic
-
             from app.services.app_settings import anthropic_default_headers
 
-            return ChatAnthropic(
+            return chat_anthropic(
                 model=settings.llm_model,
                 api_key=settings.anthropic_api_key,
                 default_headers=anthropic_default_headers() or None,

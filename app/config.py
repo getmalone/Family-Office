@@ -34,7 +34,7 @@ class Settings(BaseSettings):
     anthropic_workspace_id: str = ""   # needed only for org keys not scoped to a workspace (wrkspc_…)
     openai_api_key: str = ""
     llm_provider: str = "anthropic"
-    llm_model: str = "claude-sonnet-4-20250514"
+    llm_model: str = "claude-sonnet-5-5"
     screenshot_model: str = "claude-opus-5-5"   # reads account screenshots (Settings → import)
 
     # Market Data

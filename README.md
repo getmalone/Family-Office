@@ -2,7 +2,7 @@
 
 Private wealth management platform — multi-agent AI, double-entry accounting, tax optimization, and estate planning in one local-first application.
 
-**FastAPI 0.115** · **Claude claude-sonnet-4-5** · **LangGraph 0.3** · **SQLite WAL** · **Python 3.12+** · **v0.1.0** · **2026**
+**FastAPI 0.115** · **Claude claude-sonnet-5-5** · **LangGraph 0.3** · **SQLite WAL** · **Python 3.12+** · **v0.1.0** · **2026**
 
 ---
 
@@ -69,7 +69,7 @@ The core philosophy is _human-in-the-loop for material decisions, AI for everyth
 | **Validation** | `Pydantic v2` | ≥2.10 | Request/response schemas; settings |
 | **Agent graph** | `LangGraph` | ≥0.3 | Multi-agent state machine with message accumulation |
 | **Agent supervisor** | `langgraph-supervisor` | ≥0.0.7 | Supervisor-worker pattern; routing logic |
-| **LLM (primary)** | `langchain-anthropic` | ≥0.3 | Claude claude-sonnet-4-5 via Anthropic API |
+| **LLM (primary)** | `langchain-anthropic` | ≥0.3 | Claude claude-sonnet-5-5 via Anthropic API |
 | **LLM (fallback)** | `langchain-openai` | ≥0.3 | OpenAI fallback if Anthropic key absent |
 | **Market data** | `yfinance` | ≥0.2 | Daily price fetching; bulk download for risk metrics |
 | **Data analysis** | `pandas / numpy` | ≥2.2 / ≥2.0 | Return series construction; Monte Carlo simulation |
@@ -237,7 +237,7 @@ The `.env` file path is resolved **absolutely** using `Path(__file__).parent.par
 | `anthropic_api_key` | `KFO_ANTHROPIC_API_KEY` | `""` | Required for AI features |
 | `openai_api_key` | `KFO_OPENAI_API_KEY` | `""` | Fallback LLM if Anthropic absent |
 | `llm_provider` | `KFO_LLM_PROVIDER` | `anthropic` | |
-| `llm_model` | `KFO_LLM_MODEL` | `claude-sonnet-4-5` | Override to any Anthropic model ID |
+| `llm_model` | `KFO_LLM_MODEL` | `claude-sonnet-5-5` | Override to any Anthropic model ID |
 | `market_data_cache_ttl_minutes` | `KFO_MARKET_DATA_CACHE_TTL_MINUTES` | `15` | Price cache age before re-fetch |
 | `trade_approval_threshold` | `KFO_TRADE_APPROVAL_THRESHOLD` | `50000` | Dollar amount above which trades need approval |
 | `gift_approval_threshold` | `KFO_GIFT_APPROVAL_THRESHOLD` | `19000` | Annual exclusion trigger (2026 IRS limit) |
@@ -249,7 +249,7 @@ The `.env` file path is resolved **absolutely** using `Path(__file__).parent.par
 
 ```env
 KFO_ANTHROPIC_API_KEY=sk-ant-api03-...
-KFO_LLM_MODEL=claude-sonnet-4-5
+KFO_LLM_MODEL=claude-sonnet-5-5
 ```
 
 > **Warning:** The `/agent/portfolio-advice` endpoint has a three-tier API key resolution: (1) `settings.anthropic_api_key`, (2) `os.environ.get("ANTHROPIC_API_KEY")`, (3) direct file-read of `.env`. A 401 error means all three resolved to an empty or invalid value.
@@ -586,7 +586,7 @@ POST /agent/invoke
   ↓
 build_supervisor()  → compiled LangGraph with FamilyOfficeState
   ↓
-Supervisor LLM  (Claude claude-sonnet-4-5 or OpenAI fallback)
+Supervisor LLM  (Claude claude-sonnet-5-5 or OpenAI fallback)
   ↙ routes to one of six specialist agents ↘
 
 portfolio_agent   tax_agent   accounting_agent
